@@ -49,7 +49,11 @@ export async function GET(
     directions[gameId] = OPEN_GAMES[gameId]?.direction ?? "higher";
   }
   for (const s of scores) {
-    if (scoresByGame[s.gameId]) {
+    // Own-property check: a stored game_id that happens to name an
+    // Object.prototype member (rows written before isOpenGame rejected them)
+    // would otherwise read back as an inherited member instead of an array,
+    // and grouping it would throw and take the whole leaderboard down.
+    if (Object.prototype.hasOwnProperty.call(scoresByGame, s.gameId)) {
       scoresByGame[s.gameId].push({ playerId: s.playerId, score: s.score });
     }
   }
