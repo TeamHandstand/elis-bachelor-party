@@ -466,9 +466,17 @@ export const OPEN_GAMES: Partial<Record<ChallengeId, OpenGameSpec>> = {
   },
 };
 
-/** Whether a challenge is playable as an Open Play single-attempt game. */
+/**
+ * Whether a challenge is playable as an Open Play single-attempt game.
+ *
+ * Own-property check, not `in`: OPEN_GAMES is a plain object literal, so `in`
+ * also matches everything inherited from Object.prototype and would report
+ * `toString` / `constructor` / `valueOf` / `hasOwnProperty` as real games.
+ * Callers pass ids straight off a URL segment or a request body, so the guard
+ * has to reject those.
+ */
 export function isOpenGame(id: ChallengeId): boolean {
-  return id in OPEN_GAMES;
+  return Object.prototype.hasOwnProperty.call(OPEN_GAMES, id);
 }
 
 /**
