@@ -14,5 +14,10 @@ export default function ItineraryPage({
 }) {
   const raw = searchParams?.looks;
   const looks = raw === "sheets" || raw === "docs" ? raw : null;
-  return <Reveal mp4Url={process.env.NEXT_PUBLIC_RICKROLL_MP4 || null} looks={looks} />;
+  // Hosted MP4 (faststart + byte-range) plays with sound on the unlock click
+  // and needs no env setup. Override with NEXT_PUBLIC_RICKROLL_MP4 if desired.
+  const mp4Url =
+    process.env.NEXT_PUBLIC_RICKROLL_MP4 ||
+    "https://assets.handstandwith.us/app/admin-site-uploads/1795410898064-rick-roll.mp4?width=1920&height=1080";
+  return <Reveal mp4Url={mp4Url} looks={looks} />;
 }

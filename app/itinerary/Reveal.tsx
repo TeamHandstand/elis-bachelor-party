@@ -37,10 +37,19 @@ export default function Reveal({
   const ytMountRef = useRef<HTMLDivElement>(null);
   const ytPlayerRef = useRef<any>(null);
 
-  // MP4 mode: unmuted autoplay, falling back to muted autoplay.
+  // MP4 mode.
   useEffect(() => {
     const v = videoRef.current;
     if (!mp4Url || !v) return;
+    // Behind a gate: don't play yet — preload="auto" buffers the opening while
+    // the visitor reads the fake page, so the unlock starts instantly AND from
+    // the very beginning (no muted playback eating the intro).
+    v.load();
+    if (gated) {
+      v.muted = true; // silent while it buffers behind the fake page
+      return;
+    }
+    // No gate: try unmuted autoplay, fall back to muted autoplay.
     v.muted = false;
     v.volume = 1;
     v.play().then(
@@ -50,7 +59,7 @@ export default function Reveal({
         v.play().catch(() => {});
       },
     );
-  }, [mp4Url]);
+  }, [mp4Url, gated]);
 
   // YouTube mode: same idea through the iframe player.
   useEffect(() => {
@@ -140,9 +149,20 @@ export default function Reveal({
     return () => events.forEach((e) => window.removeEventListener(e, onGesture));
   }, [soundOn, gated, onGesture]);
 
-  // Password submit from the fake Google skin: the typed value is ignored by
-  // Gate; this just drops the curtain and turns the sound up.
+  // Unlock from the fake Google skin: the typed value is ignored by Gate; this
+  // drops the curtain and plays from the start with sound. Because the click is
+  // a user gesture and the opening is already buffered, there's no delay.
   const handleUnlock = useCallback(() => {
+    const v = videoRef.current;
+    if (v) {
+      try {
+        v.currentTime = 0; // start at the intro
+      } catch {
+        /* not seekable yet — plays from 0 anyway since it never started */
+      }
+    }
+    const p = ytPlayerRef.current;
+    if (p?.seekTo) p.seekTo(0, true);
     onGesture();
     setGated(false);
   }, [onGesture]);
@@ -153,11 +173,11 @@ export default function Reveal({
         <video
           ref={videoRef}
           src={mp4Url}
-          autoPlay
-          muted
           loop
           playsInline
           preload="auto"
+          // muted is controlled imperatively (see effects); a static `muted`
+          // attribute can get re-applied on re-render and silence the reveal.
           className="absolute inset-0 w-full h-full object-contain"
         />
       ) : (

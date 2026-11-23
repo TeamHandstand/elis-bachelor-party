@@ -15,7 +15,7 @@ const THEME = {
     product: "Docs",
     accent: "#1a73e8",
     icon: "#4285f4",
-    docTitle: "Michael's Bachelor Party - Confidential Budget",
+    docTitle: "Michael's Bachelor Party Policies",
   },
 } as const;
 
@@ -225,10 +225,10 @@ function DocsPreview({ theme, onUnlock }: { theme: Theme; onUnlock: () => void }
 
 function BudgetPage({ theme }: { theme: Theme }) {
   const paras = [
-    "TOTAL: $11,060 across 6 of us = $1,844 each. Venmo Marcus by Friday and DO NOT write the reason in the payment note - Michael follows half of you.",
-    "Biggest line items: hotel block ($3,420), boat charter ($2,650), and the surprise ($1,500) which stays off every group chat until Saturday at 2pm.",
-    "Owed: Dev still hasn't covered the hotel. Tyler fronted the boat, so settle up with him directly at Sunday brunch before anyone leaves for the airport.",
-    "If we go over, cigars, poker buy-in and the extra bar tab come out of the shared kitty - not individual tabs. Receipts go to the best man.",
+    "RULE 1: What happens on the trip stays on the trip. Nobody texts Michael's fiancee photos, locations, or that one thing we agreed never to mention. Phones face-down at dinner.",
+    "RULE 2: Michael is not allowed to say no to anything on the printed schedule. He also does not get to see the schedule. The best man holds the only copy and it stays off the group chat.",
+    "RULE 3: First one to mention work buys the next round. Second offense is the whole bar tab. Marcus is keeping the tally and his ruling is final.",
+    "RULE 4: Settle up before the airport. Venmo Marcus by Sunday brunch, keep the note blank, and whatever the group decides on Saturday at 2pm never leaves this document.",
   ];
   return (
     <div
